@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestion Bagages</title>
+
+<style>
+
+*{
+    box-sizing:border-box;
+}
+
+body{
+    margin:0;
+    font-family:Arial, Helvetica, sans-serif;
+    background:#0b4c7d;
+    color:white;
+}
+
+#login,#app{
+    width:100%;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.box{
+    background:white;
+    color:black;
+    padding:35px;
+    border-radius:20px;
+    width:500px;
+    text-align:center;
+    box-shadow:0 0 25px rgba(0,0,0,.4);
+}
+
+input{
+    width:100%;
+    padding:15px;
+    font-size:30px;
+    text-align:center;
+    border-radius:10px;
+    border:1px solid #aaa;
+}
+
+/* Clavier numérique */
+
+.clavier{
+    display:grid;
+    grid-template-columns:repeat(3,100px);
+    gap:12px;
+    justify-content:center;
+    margin-top:25px;
+}
+
+.clavier button{
+    height:80px;
+    font-size:32px;
+    font-weight:bold;
+    border:none;
+    border-radius:15px;
+    background:#1565c0;
+    color:white;
+}
+
+.clavier button:hover{
+    background:#0d47a1;
+}
+
+
+/* Application */
+
+#app{
+    display:none;
+    flex-direction:column;
+}
+
+.top{
+    position:absolute;
+    top:20px;
+    right:30px;
+    text-align:right;
+    font-size:22px;
+}
+
+h1{
+    font-size:45px;
+}
+
+
+#buttons{
+    display:grid;
+    grid-template-columns:350px 350px;
+    gap:20px;
+}
+
+#buttons button{
+    height:90px;
+    font-size:22px;
+    border:none;
+    border-radius:15px;
+    background:#1565c0;
+    color:white;
+}
+
+#buttons button:hover{
+    background:#0d47a1;
+}
+
+</style>
+
+</head>
+
+<body>
+
+
+<!-- CONNEXION -->
+
+<div id="login">
+
+<div class="box">
+
+<h1>Connexion</h1>
+
+<p>Entrez votre code</p>
+
+<input id="code" readonly placeholder="Code">
+
+
+<div class="clavier">
+
+<button onclick="ajouter('1')">1</button>
+<button onclick="ajouter('2')">2</button>
+<button onclick="ajouter('3')">3</button>
+
+<button onclick="ajouter('4')">4</button>
+<button onclick="ajouter('5')">5</button>
+<button onclick="ajouter('6')">6</button>
+
+<button onclick="ajouter('7')">7</button>
+<button onclick="ajouter('8')">8</button>
+<button onclick="ajouter('9')">9</button>
+
+<button onclick="effacer()">⌫</button>
+<button onclick="ajouter('0')">0</button>
+<button onclick="connexion()">OK</button>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<!-- APPLICATION -->
+
+
+<div id="app">
+
+
+<div class="top">
+
+<div id="agent"></div>
+
+<div id="chrono">00:00:00</div>
+
+</div>
+
+
+<h1>Gestion Bagages</h1>
+
+
+<div id="buttons">
+
+<button onclick="validerBillet()">
+Valider le billet
+</button>
+
+<button onclick="poidsBagage()">
+Poids bagage
+</button>
+
+<button onclick="supplement()">
+Supplément bagage
+</button>
+
+<button onclick="etiquette()">
+Imprimer étiquette
+</button>
+
+<button onclick="envoyer()">
+Envoyer bagage
+</button>
+
+<button onclick="fin()">
+Fin de service
+</button>
+
+</div>
+
+
+</div>
+
+
+
+<script>
+
+
+let billets=0;
+let bagages=0;
+let secondes=0;
+let timer;
+
+
+
+function ajouter(chiffre){
+
+document.getElementById("code").value += chiffre;
+
+}
+
+
+
+function effacer(){
+
+let champ=document.getElementById("code");
+
+champ.value=champ.value.slice(0,-1);
+
+}
+
+
+
+function connexion(){
+
+let code=document.getElementById("code").value;
+
+
+if(code==="1953"){
+
+ouvrirSession("Nathan SILVA");
+
+}
+
+else if(code==="40230"){
+
+ouvrirSession("Elsa SILVA");
+
+}
+
+else{
+
+alert("Code incorrect");
+
+}
+
+}
+
+
+
+function ouvrirSession(nom){
+
+
+document.getElementById("login").style.display="none";
+
+document.getElementById("app").style.display="flex";
+
+
+document.getElementById("agent").innerHTML=
+"Connecté :<br><b>"+nom+"</b>";
+
+
+billets=0;
+bagages=0;
+secondes=0;
+
+
+clearInterval(timer);
+
+timer=setInterval(chrono,1000);
+
+
+}
+
+
+
+function chrono(){
+
+
+secondes++;
+
+
+let h=Math.floor(secondes/3600);
+
+let m=Math.floor((secondes%3600)/60);
+
+let s=secondes%60;
+
+
+
+document.getElementById("chrono").innerHTML=
+
+String(h).padStart(2,"0")+":"+
+String(m).padStart(2,"0")+":"+
+String(s).padStart(2,"0");
+
+
+}
+
+
+
+function validerBillet(){
+
+billets++;
+
+alert("Le billet a été validé.");
+
+}
+
+
+
+function poidsBagage(){
+
+
+let poids=parseFloat(prompt("Poids du bagage en kg"));
+
+
+if(isNaN(poids)) return;
+
+
+if(poids>25){
+
+alert("Le bagage dépasse 25 kg.\nUn supplément est nécessaire.");
+
+}
+
+else{
+
+alert("Bagage accepté.");
+
+}
+
+
+}
+
+
+
+function supplement(){
+
+
+let poids=parseFloat(prompt("Poids du bagage en kg"));
+
+
+if(isNaN(poids)) return;
+
+
+if(poids<=25){
+
+alert("Aucun supplément.");
+
+}
+
+else{
+
+
+let kg=poids-25;
+
+let prix=kg*12;
+
+
+alert(
+"Kg en supplément : "+kg+
+"\nPrix : "+prix+" €"
+);
+
+
+}
+
+
+}
+
+
+
+function etiquette(){
+
+alert("L'étiquette a été imprimée.");
+
+}
+
+
+
+function envoyer(){
+
+bagages++;
+
+alert("Le bagage a été envoyé.");
+
+}
+
+
+
+function fin(){
+
+
+clearInterval(timer);
+
+
+alert(
+
+"Fin de service\n\n"+
+"Billets validés : "+billets+
+"\nBagages envoyés : "+bagages+
+"\nTemps de connexion : "+
+document.getElementById("chrono").innerHTML
+
+);
+
+
+
+document.getElementById("app").style.display="none";
+
+document.getElementById("login").style.display="flex";
+
+
+document.getElementById("code").value="";
+
+
+}
+
+
+</script>
+
+
+</body>
+</html>
